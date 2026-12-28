@@ -18,6 +18,7 @@ import { isTerminalPhase } from "./agentActivityPayloads.ts";
 
 export { isExpiredAgentActivityState } from "./agentActivityPayloads.ts";
 import * as AgentActivityRows from "./AgentActivityRows.ts";
+import type { AgentNotification } from "./agentNotification.ts";
 import * as EnvironmentLinks from "../environments/EnvironmentLinks.ts";
 import * as LiveActivities from "./LiveActivities.ts";
 import * as ApnsDeliveries from "./ApnsDeliveries.ts";
@@ -36,9 +37,15 @@ export type AgentActivityPublishError =
 // before they reach Postgres. Hosts retry rejected publishes with backoff, so state still converges.
 export const AGENT_ACTIVITY_PUBLISH_RATE_LIMIT = { limit: 120, periodSeconds: 60 } as const;
 
+// Per environment, so an agent stuck in a loop cannot flood its user's phones.
+export const AGENT_NOTIFICATION_RATE_LIMIT = { limit: 10, periodSeconds: 60 } as const;
+
 export class AgentActivityPublishRateLimiter extends Context.Service<
   AgentActivityPublishRateLimiter,
-  { readonly allow: (environmentId: string) => Effect.Effect<boolean> }
+  {
+    readonly allow: (environmentId: string) => Effect.Effect<boolean>;
+    readonly allowNotification: (environmentId: string) => Effect.Effect<boolean>;
+  }
 >()("t3code-relay/agentActivity/AgentActivityPublisher/AgentActivityPublishRateLimiter") {}
 
 export class AgentActivityPublishRateLimited extends Schema.TaggedError<AgentActivityPublishRateLimited>()(
@@ -69,6 +76,11 @@ export class AgentActivityPublisher extends Context.Service<
       readonly threadId: string;
       readonly state: RelayAgentActivityState | null;
       readonly proofJti: string;
+    }) => Effect.Effect<RelayPublishResponse, AgentActivityPublishError>;
+    /** Sends an agent's own message; returns only the devices that take notifications. */
+    readonly notify: (input: {
+      readonly environmentPublicKey: string;
+      readonly notification: AgentNotification;
     }) => Effect.Effect<RelayPublishResponse, AgentActivityPublishError>;
     readonly replayForLiveActivityRegistration: (input: {
       readonly userId: string;
@@ -210,6 +222,31 @@ const make = Effect.gen(function* () {
         { concurrency: 4, discard: true },
       );
     }).pipe(Effect.withSpan("relay.agent_activity_publisher.end_idle_live_activities")),
+    notify: Effect.fn("relay.agent_activity_publisher.notify")(function* ({
+      environmentPublicKey,
+      notification,
+    }) {
+      yield* Effect.annotateCurrentSpan({
+        "relay.environment_id": notification.environmentId,
+        "relay.thread_id": notification.threadId,
+      });
+      const deliveryTargets = yield* liveActivities.listDeliveryTargetsForEnvironment({
+        environmentId: notification.environmentId,
+        environmentPublicKey,
+      });
+      const deliveries = yield* Effect.forEach(
+        deliveryTargets.flatMap(({ deliveryUser, targets }) =>
+          deliveryUser.notificationsEnabled ? targets : [],
+        ),
+        Effect.fnUntraced(function* (target) {
+          return target.platform === "android"
+            ? yield* fcmDeliveries.enqueue({ target, state: null, notification })
+            : yield* apnsDeliveries.sendAgentNotification({ target, notification });
+        }),
+        { concurrency: 4 },
+      );
+      return { ok: true, deliveries: deliveries.filter((delivery) => delivery !== null) };
+    }),
     publish: Effect.fn("relay.agent_activity_publisher.publish")(function* (input) {
       yield* Effect.annotateCurrentSpan({
         "relay.environment_id": input.environmentId,

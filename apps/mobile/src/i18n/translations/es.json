@@ -3394,6 +3394,12 @@
   "0d15945149507ad6": [["count", "plural", { "one": ["Intentó previsualizar ", ["count"], " página HTML"], "other": ["Intentó previsualizar ", ["count"], " páginas HTML"] }]],
   "610a9e5faa8b697b": [["count", "plural", { "one": ["Renderizó ", ["count"], " página HTML"], "other": ["Renderizó ", ["count"], " páginas HTML"] }]],
   "d3a26798256de86d": [["count", "plural", { "one": ["Intentó renderizar ", ["count"], " página HTML"], "other": ["Intentó renderizar ", ["count"], " páginas HTML"] }]],
+  "a1f772749a6b49a1": [["count", "plural", { "one": ["Envió ", ["count"], " notificación push"], "other": ["Envió ", ["count"], " notificaciones push"] }]],
+  "807b41aaed6a87c1": [["count", "plural", { "one": ["Intentó enviar ", ["count"], " notificación push"], "other": ["Intentó enviar ", ["count"], " notificaciones push"] }]],
+  "dffb60aba3a692fc": [["count", "plural", { "one": ["Listó notificaciones push programadas ", ["count"], " vez"], "other": ["Listó notificaciones push programadas ", ["count"], " veces"] }]],
+  "29722b3499d71c65": [["count", "plural", { "one": ["Intentó listar notificaciones push programadas ", ["count"], " vez"], "other": ["Intentó listar notificaciones push programadas ", ["count"], " veces"] }]],
+  "b0494bfc8db39ee8": [["count", "plural", { "one": ["Canceló ", ["count"], " notificación push"], "other": ["Canceló ", ["count"], " notificaciones push"] }]],
+  "dc74916793ca90f2": [["count", "plural", { "one": ["Intentó cancelar ", ["count"], " notificación push"], "other": ["Intentó cancelar ", ["count"], " notificaciones push"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "one": ["Envió ", ["count"], " mensaje"], "other": ["Envió ", ["count"], " mensajes"] }]],
   "d614e1263207ab30": [["count", "plural", { "one": ["Intentó enviar ", ["count"], " mensaje"], "other": ["Intentó enviar ", ["count"], " mensajes"] }]],
   "8c1d2bab52241228": [["count", "plural", { "one": ["Listó hilos ", ["count"], " vez"], "other": ["Listó hilos ", ["count"], " veces"] }]],
@@ -5288,6 +5294,34 @@
   "2a97245638df3df5": [
     ["status", "select", { "completed": "Renderizó una página HTML", "declined": "Se rechazó renderizar una página HTML", "failed": "No se pudo renderizar una página HTML", "inProgress": "Renderizando una página HTML", "other": "Renderizando una página HTML", "stopped": "Se dejó de renderizar una página HTML" }]
   ],
+  "83e9af45c3009dff": [
+    [
+      "status",
+      "select",
+      { "completed": "Envió una notificación push", "declined": "Se rechazó enviar una notificación push", "failed": "No se pudo enviar una notificación push", "inProgress": "Enviando una notificación push", "other": "Enviando una notificación push", "stopped": "Se dejó de enviar una notificación push" }
+    ]
+  ],
+  "758f9394d5971a04": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listó notificaciones push programadas",
+        "declined": "Se rechazó listar notificaciones push programadas",
+        "failed": "No se pudo listar notificaciones push programadas",
+        "inProgress": "Listando notificaciones push programadas",
+        "other": "Listando notificaciones push programadas",
+        "stopped": "Se dejó de listar notificaciones push programadas"
+      }
+    ]
+  ],
+  "fd5cf55993d62117": [
+    [
+      "status",
+      "select",
+      { "completed": "Canceló una notificación push", "declined": "Se rechazó cancelar una notificación push", "failed": "No se pudo cancelar una notificación push", "inProgress": "Cancelando una notificación push", "other": "Cancelando una notificación push", "stopped": "Se dejó de cancelar una notificación push" }
+    ]
+  ],
   "cee760b7b971a842": [["status", "select", { "completed": "Envió un mensaje", "declined": "Se rechazó enviar un mensaje", "failed": "No se pudo enviar un mensaje", "inProgress": "Enviando un mensaje", "other": "Enviando un mensaje", "stopped": "Se dejó de enviar un mensaje" }]],
   "e9425ec49c42b470": "Razonamiento",
   "547f96861c267f10": "Archivo leído",
@@ -5486,6 +5520,9 @@
   "d68199399de71451": "Listar tareas programadas",
   "40c8e225eed10ca7": "Actualizar una tarea programada",
   "0e50139ae52e8574": "Eliminar una tarea programada",
+  "141e91f7928b49c4": "Enviar una notificación push",
+  "ce066bcbde2bf0ff": "Listar notificaciones push programadas",
+  "7c3f6af91b6e01fe": "Cancelar una notificación push",
   "426e688beafeafb5": "Pedir un secreto",
   "65c6ae1b8c479bd9": "Crear hilos de T3",
   "0bf893cf81f4d690": "Iniciar un hilo de T3",

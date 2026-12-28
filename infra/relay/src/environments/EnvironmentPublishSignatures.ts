@@ -2,11 +2,14 @@ import {
   RelayAgentActivityPublishProofPayload,
   RelayAgentActivityPublishProofInvalidReason,
   type RelayAgentActivityPublishRequest,
+  RelayAgentNotificationProofPayload,
+  type RelayAgentNotificationRequest,
 } from "@t3tools/contracts/relay";
 import {
   decodeRelayJwt,
   normalizeRelayIssuer,
   RELAY_ACTIVITY_PUBLISH_TYP,
+  RELAY_AGENT_NOTIFICATION_TYP,
   verifyRelayJwt,
 } from "@t3tools/shared/relayJwt";
 import { stableStringify } from "@t3tools/shared/relaySigning";
@@ -61,6 +64,13 @@ export class EnvironmentPublishSignatures extends Context.Service<
       readonly threadId: string;
       readonly request: RelayAgentActivityPublishRequest;
     }) => Effect.Effect<{ readonly jti: string }, EnvironmentPublishSignatureError>;
+    /** Does not detect reuse: deliveries of one `notificationId` alert a device once. */
+    readonly verifyNotification: (input: {
+      readonly environmentId: string;
+      readonly environmentPublicKey: string;
+      readonly threadId: string;
+      readonly request: RelayAgentNotificationRequest;
+    }) => Effect.Effect<void, EnvironmentPublishSignatureError>;
   }
 >()("t3code-relay/environments/EnvironmentPublishSignatures") {}
 
@@ -71,73 +81,111 @@ const make = Effect.gen(function* () {
   const config = yield* RelayConfiguration.RelayConfiguration;
   const signature = yield* Signature.Signature;
 
-  return EnvironmentPublishSignatures.of({
-    verify: Effect.fn("relay.environment_publish_signatures.verify")(function* (input) {
-      yield* Effect.annotateCurrentSpan({
-        "relay.environment_id": input.environmentId,
-        "relay.thread_id": input.threadId,
+  const verifyProof = Effect.fnUntraced(function* <
+    A extends {
+      readonly environmentId: string;
+      readonly threadId: string;
+      readonly sub: string;
+      readonly jti: string;
+    },
+  >(
+    schema: Schema.ConstraintDecoder<A>,
+    input: {
+      readonly environmentId: string;
+      readonly environmentPublicKey: string;
+      readonly threadId: string;
+      readonly proof: string;
+      readonly typ: string;
+      readonly covers: (proof: A) => boolean;
+    },
+  ) {
+    yield* Effect.annotateCurrentSpan({
+      "relay.environment_id": input.environmentId,
+      "relay.thread_id": input.threadId,
+    });
+    const now = yield* DateTime.now;
+    const decoded = yield* decodeRelayJwt(input.proof).pipe(
+      Effect.mapError(
+        (cause) =>
+          new EnvironmentPublishSignatureInvalid({
+            environmentId: input.environmentId,
+            threadId: input.threadId,
+            reason: "invalid_signature_or_payload",
+            stage: "decode_token",
+            cause,
+          }),
+      ),
+    );
+    if (
+      typeof decoded.exp === "number" &&
+      decoded.exp <= Math.floor(now.epochMilliseconds / 1_000)
+    ) {
+      return yield* new EnvironmentPublishSignatureExpired({
+        environmentId: input.environmentId,
+        threadId: input.threadId,
+        expiresAt: DateTime.formatIso(DateTime.makeUnsafe(decoded.exp * 1_000)),
       });
-      const now = yield* DateTime.now;
-      const decoded = yield* decodeRelayJwt(input.request.proof).pipe(
-        Effect.mapError(
-          (cause) =>
-            new EnvironmentPublishSignatureInvalid({
-              environmentId: input.environmentId,
-              threadId: input.threadId,
-              reason: "invalid_signature_or_payload",
-              stage: "decode_token",
-              cause,
-            }),
-        ),
-      );
-      if (
-        typeof decoded.exp === "number" &&
-        decoded.exp <= Math.floor(now.epochMilliseconds / 1_000)
-      ) {
-        return yield* new EnvironmentPublishSignatureExpired({
-          environmentId: input.environmentId,
-          threadId: input.threadId,
-          expiresAt: DateTime.formatIso(DateTime.makeUnsafe(decoded.exp * 1_000)),
-        });
-      }
-      const proof = yield* verifyRelayJwt(RelayAgentActivityPublishProofPayload, {
-        publicKey: input.environmentPublicKey,
-        token: input.request.proof,
+    }
+    const proof = yield* verifyRelayJwt(schema, {
+      publicKey: input.environmentPublicKey,
+      token: input.proof,
+      typ: input.typ,
+      issuer: `t3-env:${input.environmentId}`,
+      audience: normalizeRelayIssuer(config.relayIssuer),
+    }).pipe(
+      Effect.provideService(Signature.Signature, signature),
+      Effect.mapError(
+        (cause) =>
+          new EnvironmentPublishSignatureInvalid({
+            environmentId: input.environmentId,
+            threadId: input.threadId,
+            reason: "invalid_signature_or_payload",
+            stage: "verify_proof",
+            cause,
+          }),
+      ),
+    );
+    if (
+      proof.environmentId !== input.environmentId ||
+      proof.threadId !== input.threadId ||
+      proof.sub !== input.environmentId ||
+      proof.jti.length > MAX_PROOF_JTI_LENGTH ||
+      !input.covers(proof)
+    ) {
+      return yield* new EnvironmentPublishSignatureInvalid({
+        environmentId: input.environmentId,
+        threadId: input.threadId,
+        reason: "invalid_signature_or_payload",
+        stage: "validate_claims",
+      });
+    }
+    return { jti: proof.jti };
+  });
+
+  return EnvironmentPublishSignatures.of({
+    verify: Effect.fn("relay.environment_publish_signatures.verify")(({ request, ...input }) =>
+      verifyProof(RelayAgentActivityPublishProofPayload, {
+        ...input,
+        proof: request.proof,
         typ: RELAY_ACTIVITY_PUBLISH_TYP,
-        issuer: `t3-env:${input.environmentId}`,
-        audience: normalizeRelayIssuer(config.relayIssuer),
-      }).pipe(
-        Effect.provideService(Signature.Signature, signature),
-        Effect.mapError(
-          (cause) =>
-            new EnvironmentPublishSignatureInvalid({
-              environmentId: input.environmentId,
-              threadId: input.threadId,
-              reason: "invalid_signature_or_payload",
-              stage: "verify_proof",
-              cause,
-            }),
-        ),
-      );
-      if (
-        proof.environmentId !== input.environmentId ||
-        proof.threadId !== input.threadId ||
-        proof.sub !== input.environmentId ||
-        proof.jti.length > MAX_PROOF_JTI_LENGTH ||
-        stableStringify(proof.state) !== stableStringify(input.request.state) ||
-        (input.request.state !== null &&
-          (input.request.state.environmentId !== input.environmentId ||
-            input.request.state.threadId !== input.threadId))
-      ) {
-        return yield* new EnvironmentPublishSignatureInvalid({
-          environmentId: input.environmentId,
-          threadId: input.threadId,
-          reason: "invalid_signature_or_payload",
-          stage: "validate_claims",
-        });
-      }
-      return { jti: proof.jti };
-    }),
+        covers: (proof) =>
+          stableStringify(proof.state) === stableStringify(request.state) &&
+          (request.state === null ||
+            (request.state.environmentId === input.environmentId &&
+              request.state.threadId === input.threadId)),
+      }),
+    ),
+    verifyNotification: Effect.fn("relay.environment_publish_signatures.verify_notification")(
+      ({ request, ...input }) =>
+        verifyProof(RelayAgentNotificationProofPayload, {
+          ...input,
+          proof: request.proof,
+          typ: RELAY_AGENT_NOTIFICATION_TYP,
+          covers: (proof) =>
+            stableStringify(proof.notification) === stableStringify(request.notification),
+        }),
+      Effect.asVoid,
+    ),
   });
 });
 

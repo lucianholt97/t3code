@@ -3,6 +3,7 @@ import type {
   RelayAgentActivityAggregateState,
   RelayAgentActivityState,
 } from "@t3tools/contracts/relay";
+import { RELAY_AGENT_NOTIFICATION_BODY_MAX_LENGTH } from "@t3tools/contracts/relay";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 
@@ -104,7 +105,13 @@ export function sanitizeApnsNotificationPayload(
   return {
     ...notification,
     title: truncateText(notification.title, MAX_SUMMARY_TEXT_LENGTH),
-    body: truncateText(notification.body, MAX_SUMMARY_TEXT_LENGTH),
+    // Only an agent's own message has no phase; its text is the content, not a summary.
+    body: truncateText(
+      notification.body,
+      notification.phase === undefined
+        ? RELAY_AGENT_NOTIFICATION_BODY_MAX_LENGTH
+        : MAX_SUMMARY_TEXT_LENGTH,
+    ),
     deepLink: sanitizeDeepLink(notification.deepLink),
   };
 }

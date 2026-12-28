@@ -213,6 +213,16 @@ export const layer = Api.make(
         },
       },
     );
+    const agentNotificationRateLimit = yield* Cloudflare.RateLimit(
+      "AGENT_NOTIFICATION_RATE_LIMIT",
+      {
+        namespaceId: 1006,
+        simple: {
+          limit: AgentActivityPublisher.AGENT_NOTIFICATION_RATE_LIMIT.limit,
+          period: AgentActivityPublisher.AGENT_NOTIFICATION_RATE_LIMIT.periodSeconds,
+        },
+      },
+    );
     const mobileSourceMaps = yield* Cloudflare.R2.ReadBucket(observability.mobileSourceMaps);
     const mobileTelemetryToken = yield* observability.mobileTelemetryIngestToken.token;
     const mobileTracesUrl = yield* observability.traces.otelTracesEndpoint;
@@ -408,6 +418,10 @@ export const layer = Api.make(
         allow: allowWith(
           agentActivityPublishRateLimit,
           "relay.agent_activity.rate_limiter_failed_open",
+        ),
+        allowNotification: allowWith(
+          agentNotificationRateLimit,
+          "relay.agent_notification.rate_limiter_failed_open",
         ),
       },
     );

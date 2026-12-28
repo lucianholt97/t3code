@@ -14,6 +14,14 @@ Get push alerts, Live Activities, and home-screen widgets on iOS and Android whe
 - **Silent live updates (Android 8+)**: Keep **Ongoing agent activity** on and disable **Agent alerts** in Android system notification settings.
 - **iOS widget**: Add the **Agent Activity** widget to your Home Screen or Lock Screen (refreshes when you open T3; marks unfinished work stale after 10 minutes).
 
+## Messages from an agent
+
+Ask an agent to notify your phone, for example "push me the result when the deploy is live" or "remind me at 9:00 to review this". Tap the notification to open the thread.
+
+- Ask in the same thread to list or cancel messages that are not sent yet.
+- For a repeating reminder, ask the agent to create a scheduled task that notifies you.
+- The host must be running and online at the set time. If it is not, the message is sent when it is back, within 24 hours.
+
 ## Notes
 
 - Ordinary alerts are muted while the mobile app is in the foreground, though viewing a thread on another device does not silence your phone.

@@ -3394,6 +3394,12 @@
   "0d15945149507ad6": [["count", "plural", { "one": ["Tentative d’aperçu de ", ["count"], " page HTML"], "other": ["Tentative d’aperçu de ", ["count"], " pages HTML"] }]],
   "610a9e5faa8b697b": [["count", "plural", { "one": [["count"], " page HTML rendue"], "other": [["count"], " pages HTML rendues"] }]],
   "d3a26798256de86d": [["count", "plural", { "one": ["Tentative de rendu de ", ["count"], " page HTML"], "other": ["Tentative de rendu de ", ["count"], " pages HTML"] }]],
+  "a1f772749a6b49a1": [["count", "plural", { "one": [["count"], " notification push envoyée"], "other": [["count"], " notifications push envoyées"] }]],
+  "807b41aaed6a87c1": [["count", "plural", { "one": ["Tentative d’envoi de ", ["count"], " notification push"], "other": ["Tentative d’envoi de ", ["count"], " notifications push"] }]],
+  "dffb60aba3a692fc": [["count", "plural", { "one": ["Notifications push planifiées listées ", ["count"], " fois"], "other": ["Notifications push planifiées listées ", ["count"], " fois"] }]],
+  "29722b3499d71c65": [["count", "plural", { "one": ["Tentative de lister les notifications push planifiées ", ["count"], " fois"], "other": ["Tentative de lister les notifications push planifiées ", ["count"], " fois"] }]],
+  "b0494bfc8db39ee8": [["count", "plural", { "one": [["count"], " notification push annulée"], "other": [["count"], " notifications push annulées"] }]],
+  "dc74916793ca90f2": [["count", "plural", { "one": ["Tentative d’annulation de ", ["count"], " notification push"], "other": ["Tentative d’annulation de ", ["count"], " notifications push"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "one": [["count"], " message envoyé"], "other": [["count"], " messages envoyés"] }]],
   "d614e1263207ab30": [["count", "plural", { "one": ["Tentative d’envoi de ", ["count"], " message"], "other": ["Tentative d’envoi de ", ["count"], " messages"] }]],
   "8c1d2bab52241228": [["count", "plural", { "one": ["Fils listés ", ["count"], " fois"], "other": ["Fils listés ", ["count"], " fois"] }]],
@@ -5314,6 +5320,34 @@
     ["status", "select", { "completed": "Aperçu d’une page HTML affiché", "declined": "Refus de prévisualiser une page HTML", "failed": "Impossible de prévisualiser une page HTML", "inProgress": "Aperçu d’une page HTML", "other": "Aperçu d’une page HTML", "stopped": "Arrêt de l’aperçu d’une page HTML" }]
   ],
   "2a97245638df3df5": [["status", "select", { "completed": "Page HTML rendue", "declined": "Refus de rendre une page HTML", "failed": "Impossible de rendre une page HTML", "inProgress": "Rendu d’une page HTML", "other": "Rendu d’une page HTML", "stopped": "Arrêt du rendu d’une page HTML" }]],
+  "83e9af45c3009dff": [
+    [
+      "status",
+      "select",
+      { "completed": "Notification push envoyée", "declined": "Refus d’envoyer une notification push", "failed": "Impossible d’envoyer une notification push", "inProgress": "Envoi d’une notification push", "other": "Envoi d’une notification push", "stopped": "Arrêt de l’envoi d’une notification push" }
+    ]
+  ],
+  "758f9394d5971a04": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Notifications push planifiées listées",
+        "declined": "Refus de lister les notifications push planifiées",
+        "failed": "Impossible de lister les notifications push planifiées",
+        "inProgress": "Liste des notifications push planifiées",
+        "other": "Liste des notifications push planifiées",
+        "stopped": "Arrêt de la liste des notifications push planifiées"
+      }
+    ]
+  ],
+  "fd5cf55993d62117": [
+    [
+      "status",
+      "select",
+      { "completed": "Notification push annulée", "declined": "Refus d’annuler une notification push", "failed": "Impossible d’annuler une notification push", "inProgress": "Annulation d’une notification push", "other": "Annulation d’une notification push", "stopped": "Arrêt de l’annulation d’une notification push" }
+    ]
+  ],
   "cee760b7b971a842": [["status", "select", { "completed": "Message envoyé", "declined": "Refus d’envoyer un message", "failed": "Impossible d’envoyer un message", "inProgress": "Envoi d’un message", "other": "Envoi d’un message", "stopped": "Arrêt de l’envoi d’un message" }]],
   "e9425ec49c42b470": "Réflexion",
   "547f96861c267f10": "Fichier lu",
@@ -5512,6 +5546,9 @@
   "d68199399de71451": "Lister les tâches planifiées",
   "40c8e225eed10ca7": "Mettre à jour une tâche planifiée",
   "0e50139ae52e8574": "Supprimer une tâche planifiée",
+  "141e91f7928b49c4": "Envoyer une notification push",
+  "ce066bcbde2bf0ff": "Lister les notifications push planifiées",
+  "7c3f6af91b6e01fe": "Annuler une notification push",
   "426e688beafeafb5": "Demander un secret",
   "65c6ae1b8c479bd9": "Créer des fils T3",
   "0bf893cf81f4d690": "Démarrer un fil T3",

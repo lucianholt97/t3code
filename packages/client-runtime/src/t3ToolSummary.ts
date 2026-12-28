@@ -1172,6 +1172,75 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "notification-send": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Sent ${{ count }} push notification`,
+                other: part`Sent ${{ count }} push notifications`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to send ${{ count }} push notification`,
+                other: part`Tried to send ${{ count }} push notifications`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "notification-list": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Listed scheduled push notifications ${{ count }} time`,
+                other: part`Listed scheduled push notifications ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to list scheduled push notifications ${{ count }} time`,
+                other: part`Tried to list scheduled push notifications ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "notification-cancel": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Cancelled ${{ count }} push notification`,
+                other: part`Cancelled ${{ count }} push notifications`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to cancel ${{ count }} push notification`,
+                other: part`Tried to cancel ${{ count }} push notifications`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "send-to-user": {
       const count = selected.length;
       label = done

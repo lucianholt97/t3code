@@ -597,6 +597,114 @@ describe("Spec: Agent Activity, Mobile Devices, APNs, FCM, and Pruning", () => {
   });
 
   it.effect(
+    "sends an agent's message once to each phone that takes notifications, also behind an ongoing card",
+    () => {
+      const alice = Story.User.ref("user_notify");
+      const box = Story.Host.ref("env-notify-1");
+      const iphone = Story.Device.ios("ios-notify", { label: "iPhone", pushToken: "ios-token" });
+      const pixel = Story.Device.android("android-notify", {
+        label: "Pixel",
+        appVersion: "2.4.0",
+        pushToken: "android-token",
+      });
+      const muted = Story.Device.android("android-muted", {
+        label: "Muted Pixel",
+        pushToken: "muted-token",
+        preferences: { notificationsEnabled: false },
+      });
+      const message = { notificationId: "notification-1", title: "Deploy", body: "It is live." };
+      const fcmMessages = (requests: ReadonlyArray<{ readonly bodyText: string }>) =>
+        requests.map(
+          ({ bodyText }) =>
+            (
+              decodeJson(bodyText) as {
+                readonly message: { readonly token: string; readonly data: Record<string, string> };
+              }
+            ).message,
+        );
+      const clearRecorded = [
+        Story.External.clearRecorded("apns"),
+        Story.External.clearRecorded("fcm"),
+      ] as const;
+
+      return story(
+        Story.User.link(alice, box, { managedTunnelsEnabled: false }),
+        Story.User.registerDevice(alice, iphone),
+        Story.ok(),
+        Story.User.registerDevice(alice, pixel),
+        Story.ok(),
+        Story.User.registerDevice(alice, muted),
+        Story.ok(),
+        Story.Host.publishActivity(box, "thread-1"),
+        Story.ok(),
+        Story.drainApns(),
+        Story.drainFcm(),
+        ...clearRecorded,
+
+        Story.Host.sendNotification(box, "thread-1", message, { tamperedBody: "Tampered" }),
+        Story.status(401),
+        Story.External.setRateLimit("allowAgentNotification", () => false),
+        Story.Host.sendNotification(box, "thread-1", message),
+        Story.status(429),
+        Story.External.setRateLimit("allowAgentNotification", () => true),
+
+        // The host asks again when it did not hear the first answer.
+        Story.Host.sendNotification(box, "thread-1", message),
+        Story.ok(),
+        Story.expect(
+          "only the two phones with notifications on are targeted",
+          ({ lastResponse }) => {
+            const { deliveries } = lastResponse!.body as {
+              readonly deliveries: ReadonlyArray<{ readonly deviceId: string }>;
+            };
+            expect(deliveries.map(({ deviceId }) => deviceId).sort()).toEqual([
+              pixel.deviceId,
+              iphone.deviceId,
+            ]);
+          },
+        ),
+        Story.Host.sendNotification(box, "thread-1", message),
+        Story.ok(),
+        Story.drainApns(),
+        Story.drainFcm(),
+        Story.expect("each phone shows the message once and keeps the card", ({ ctx }) => {
+          expect(ctx.http.apnsRequests).toHaveLength(1);
+          expect(decodeJson(ctx.http.apnsRequests[0]!.bodyText)).toMatchObject({
+            aps: { alert: { title: "Deploy", body: "It is live." } },
+            body: { threadId: "thread-1" },
+          });
+          const sent = fcmMessages(ctx.http.fcmRequests);
+          expect(new Set(sent.map(({ token }) => token))).toEqual(new Set(["android-token"]));
+          expect(new Set(sent.map(({ data }) => data.alert_id)).size).toBe(1);
+          expect(sent[0]?.data).toMatchObject({
+            active: "true",
+            alert_title: "Deploy",
+            alert_body: "It is live.",
+          });
+          expect(sent[0]?.data.alert_path).toContain("thread-1");
+          expect(sent[0]?.data.alert_group).toBeUndefined();
+        }),
+
+        ...clearRecorded,
+        Story.Host.sendNotification(box, "thread-1", { ...message, notificationId: "late" }),
+        Story.ok(),
+        Story.User.unlink(alice, box),
+        Story.ok(),
+        Story.drainApns(),
+        Story.drainFcm(),
+        Story.expect("a message still queued at unlink reaches nobody", ({ ctx }) => {
+          expect(
+            ctx.http.apnsRequests.filter(({ bodyText }) => /It is live/u.test(bodyText)),
+          ).toEqual([]);
+          expect(
+            fcmMessages(ctx.http.fcmRequests).filter(({ data }) => data.alert_id !== undefined),
+          ).toEqual([]);
+        }),
+      );
+    },
+  );
+
+  it.effect(
     "prunes expired activity rows, abandoned Live Activities, 30-day tokenless devices, and 30-day revoked links on cron",
     () => {
       const daysAgo = (days: number) =>

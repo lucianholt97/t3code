@@ -1482,41 +1482,17 @@ export const layerServerApi = HttpApiBuilder.group(
           return yield* new HttpApiError.Unauthorized({});
         }
       });
-    const activityHandlers = handlers.handle(
-      "publishAgentActivity",
-      Effect.fn("relay.api.server.publishAgentActivity")(
-        function* (args) {
-          const { params, payload } = args;
-          const principal = yield* RelayEnvironmentPrincipal;
-          if (principal.environmentId !== params.environmentId) {
-            return yield* new HttpApiError.Unauthorized({});
-          }
-          if (!(yield* publishRateLimiter.allow(params.environmentId))) {
-            yield* HttpEffect.appendPreResponseHandler((_request, response) =>
-              Effect.succeed(
-                HttpServerResponse.setHeader(
-                  response,
-                  "retry-after",
-                  String(AgentActivityPublisher.AGENT_ACTIVITY_PUBLISH_RATE_LIMIT.periodSeconds),
-                ),
-              ),
-            );
-            return yield* new AgentActivityPublisher.AgentActivityPublishRateLimited({});
-          }
-          const proof = yield* publishSignatures.verify({
-            environmentId: params.environmentId,
-            environmentPublicKey: principal.environmentPublicKey,
-            threadId: params.threadId,
-            request: payload,
-          });
-          return yield* publisher.publish({
-            environmentId: params.environmentId,
-            environmentPublicKey: principal.environmentPublicKey,
-            threadId: params.threadId,
-            state: payload.state,
-            proofJti: proof.jti,
-          });
-        },
+    const mapPublishErrors = <A, R>(
+      publish: Effect.Effect<
+        A,
+        | AgentActivityPublisher.AgentActivityPublishError
+        | AgentActivityPublisher.AgentActivityPublishRateLimited
+        | EnvironmentPublishSignatures.EnvironmentPublishSignatureError
+        | HttpApiError.Unauthorized,
+        R
+      >,
+    ) =>
+      publish.pipe(
         mapErrorTags({
           AgentActivityPublishReplayed: (_error, traceId) =>
             new RelayAgentActivityPublishProofInvalidError({
@@ -1627,11 +1603,82 @@ export const layerServerApi = HttpApiBuilder.group(
               traceId,
             }),
         }),
+      );
+    const requirePublishAllowance =
+      /* Request instrumentation already owns the span; keep this helper in that context. */
+      Effect.fnUntraced(function* (allowed: Effect.Effect<boolean>) {
+        if (yield* allowed) return;
+        yield* HttpEffect.appendPreResponseHandler((_request, response) =>
+          Effect.succeed(
+            HttpServerResponse.setHeader(
+              response,
+              "retry-after",
+              String(AgentActivityPublisher.AGENT_ACTIVITY_PUBLISH_RATE_LIMIT.periodSeconds),
+            ),
+          ),
+        );
+        return yield* new AgentActivityPublisher.AgentActivityPublishRateLimited({});
+      });
+    const activityHandlers = handlers.handle(
+      "publishAgentActivity",
+      Effect.fn("relay.api.server.publishAgentActivity")(
+        function* (args) {
+          const { params, payload } = args;
+          const principal = yield* RelayEnvironmentPrincipal;
+          if (principal.environmentId !== params.environmentId) {
+            return yield* new HttpApiError.Unauthorized({});
+          }
+          yield* requirePublishAllowance(publishRateLimiter.allow(params.environmentId));
+          const proof = yield* publishSignatures.verify({
+            environmentId: params.environmentId,
+            environmentPublicKey: principal.environmentPublicKey,
+            threadId: params.threadId,
+            request: payload,
+          });
+          return yield* publisher.publish({
+            environmentId: params.environmentId,
+            environmentPublicKey: principal.environmentPublicKey,
+            threadId: params.threadId,
+            state: payload.state,
+            proofJti: proof.jti,
+          });
+        },
+        mapPublishErrors,
         mapRelayCommonApiErrors("not_authorized"),
       ),
     );
 
     return activityHandlers
+      .handle(
+        "sendAgentNotification",
+        Effect.fn("relay.api.server.sendAgentNotification")(
+          function* ({ params, payload }) {
+            const principal = yield* RelayEnvironmentPrincipal;
+            if (principal.environmentId !== params.environmentId) {
+              return yield* new HttpApiError.Unauthorized({});
+            }
+            yield* requirePublishAllowance(
+              publishRateLimiter.allowNotification(params.environmentId),
+            );
+            yield* publishSignatures.verifyNotification({
+              environmentId: params.environmentId,
+              environmentPublicKey: principal.environmentPublicKey,
+              threadId: params.threadId,
+              request: payload,
+            });
+            return yield* publisher.notify({
+              environmentPublicKey: principal.environmentPublicKey,
+              notification: {
+                ...payload.notification,
+                environmentId: params.environmentId,
+                threadId: params.threadId,
+              },
+            });
+          },
+          mapPublishErrors,
+          mapRelayCommonApiErrors("not_authorized"),
+        ),
+      )
       .handle(
         "registerManagedEndpointRecovery",
         Effect.fn("relay.api.server.registerManagedEndpointRecovery")(

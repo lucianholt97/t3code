@@ -3,11 +3,13 @@ import * as NodeCrypto from "node:crypto";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   RelayAgentActivityState,
+  RelayAgentNotification,
   RelayEnvironmentLinkScope,
   RelayManagedEndpointOrigin,
 } from "@t3tools/contracts/relay";
 import {
   RELAY_ACTIVITY_PUBLISH_TYP,
+  RELAY_AGENT_NOTIFICATION_TYP,
   RELAY_HOST_REQUEST_TYP,
   RELAY_LINK_PROOF_TYP,
   RELAY_MANAGED_TUNNEL_RECOVERY_TYP,
@@ -359,6 +361,27 @@ export const signActivityPublishProof = (input: {
       state: input.state,
     },
     { typ: RELAY_ACTIVITY_PUBLISH_TYP },
+  );
+
+export const signAgentNotificationProof = (input: {
+  readonly host: TestHostIdentity;
+  readonly threadId: string;
+  readonly notification: RelayAgentNotification;
+  readonly nowSeconds: number;
+}) =>
+  input.host.signJwt(
+    {
+      iss: `t3-env:${input.host.environmentId}`,
+      sub: input.host.environmentId,
+      aud: TEST_RELAY_ISSUER,
+      jti: NodeCrypto.randomUUID(),
+      iat: input.nowSeconds,
+      exp: input.nowSeconds + 120,
+      environmentId: input.host.environmentId,
+      threadId: input.threadId,
+      notification: input.notification,
+    },
+    { typ: RELAY_AGENT_NOTIFICATION_TYP },
   );
 
 export const signClerkWebhook = (

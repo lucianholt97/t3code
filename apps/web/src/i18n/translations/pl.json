@@ -464,6 +464,29 @@
   ],
   "610a9e5faa8b697b": [["count", "plural", { "few": ["Wyrenderowano ", ["count"], " strony HTML"], "many": ["Wyrenderowano ", ["count"], " stron HTML"], "one": ["Wyrenderowano ", ["count"], " stronę HTML"], "other": ["Wyrenderowano ", ["count"], " stron HTML"] }]],
   "d3a26798256de86d": [["count", "plural", { "few": ["Próbowano wyrenderować ", ["count"], " strony HTML"], "many": ["Próbowano wyrenderować ", ["count"], " stron HTML"], "one": ["Próbowano wyrenderować ", ["count"], " stronę HTML"], "other": ["Próbowano wyrenderować ", ["count"], " stron HTML"] }]],
+  "a1f772749a6b49a1": [["count", "plural", { "few": ["Wysłano ", ["count"], " powiadomienia push"], "many": ["Wysłano ", ["count"], " powiadomień push"], "one": ["Wysłano ", ["count"], " powiadomienie push"], "other": ["Wysłano ", ["count"], " powiadomienia push"] }]],
+  "807b41aaed6a87c1": [["count", "plural", { "few": ["Próbowano wysłać ", ["count"], " powiadomienia push"], "many": ["Próbowano wysłać ", ["count"], " powiadomień push"], "one": ["Próbowano wysłać ", ["count"], " powiadomienie push"], "other": ["Próbowano wysłać ", ["count"], " powiadomienia push"] }]],
+  "dffb60aba3a692fc": [
+    [
+      "count",
+      "plural",
+      { "few": ["Wylistowano zaplanowane powiadomienia push ", ["count"], " razy"], "many": ["Wylistowano zaplanowane powiadomienia push ", ["count"], " razy"], "one": ["Wylistowano zaplanowane powiadomienia push ", ["count"], " raz"], "other": ["Wylistowano zaplanowane powiadomienia push ", ["count"], " razy"] }
+    ]
+  ],
+  "29722b3499d71c65": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano wylistować zaplanowane powiadomienia push ", ["count"], " razy"],
+        "many": ["Próbowano wylistować zaplanowane powiadomienia push ", ["count"], " razy"],
+        "one": ["Próbowano wylistować zaplanowane powiadomienia push ", ["count"], " raz"],
+        "other": ["Próbowano wylistować zaplanowane powiadomienia push ", ["count"], " razy"]
+      }
+    ]
+  ],
+  "b0494bfc8db39ee8": [["count", "plural", { "few": ["Anulowano ", ["count"], " powiadomienia push"], "many": ["Anulowano ", ["count"], " powiadomień push"], "one": ["Anulowano ", ["count"], " powiadomienie push"], "other": ["Anulowano ", ["count"], " powiadomienia push"] }]],
+  "dc74916793ca90f2": [["count", "plural", { "few": ["Próbowano anulować ", ["count"], " powiadomienia push"], "many": ["Próbowano anulować ", ["count"], " powiadomień push"], "one": ["Próbowano anulować ", ["count"], " powiadomienie push"], "other": ["Próbowano anulować ", ["count"], " powiadomienia push"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "few": ["Wysłano ", ["count"], " wiadomości"], "many": ["Wysłano ", ["count"], " wiadomości"], "one": ["Wysłano ", ["count"], " wiadomość"], "other": ["Wysłano ", ["count"], " wiadomości"] }]],
   "d614e1263207ab30": [["count", "plural", { "few": ["Próbowano wysłać ", ["count"], " wiadomości"], "many": ["Próbowano wysłać ", ["count"], " wiadomości"], "one": ["Próbowano wysłać ", ["count"], " wiadomość"], "other": ["Próbowano wysłać ", ["count"], " wiadomości"] }]],
   "8c1d2bab52241228": [["count", "plural", { "few": ["Wylistowano wątki ", ["count"], " razy"], "many": ["Wylistowano wątki ", ["count"], " razy"], "one": ["Wylistowano wątki ", ["count"], " raz"], "other": ["Wylistowano wątki ", ["count"], " razy"] }]],
@@ -2655,6 +2678,30 @@
   "2a97245638df3df5": [
     ["status", "select", { "completed": "Wyrenderowano stronę HTML", "declined": "Odrzucono renderowanie strony HTML", "failed": "Nie udało się wyrenderować strony HTML", "inProgress": "Renderowanie strony HTML", "other": "Renderowanie strony HTML", "stopped": "Zatrzymano renderowanie strony HTML" }]
   ],
+  "83e9af45c3009dff": [
+    ["status", "select", { "completed": "Wysłano powiadomienie push", "declined": "Odrzucono wysyłanie powiadomienia push", "failed": "Nie udało się wysłać powiadomienia push", "inProgress": "Wysyłanie powiadomienia push", "other": "Wysyłanie powiadomienia push", "stopped": "Zatrzymano wysyłanie powiadomienia push" }]
+  ],
+  "758f9394d5971a04": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wyświetlono listę zaplanowanych powiadomień push",
+        "declined": "Odrzucono wyświetlanie listy zaplanowanych powiadomień push",
+        "failed": "Nie udało się wyświetlić listy zaplanowanych powiadomień push",
+        "inProgress": "Wyświetlanie listy zaplanowanych powiadomień push",
+        "other": "Wyświetlanie listy zaplanowanych powiadomień push",
+        "stopped": "Zatrzymano wyświetlanie listy zaplanowanych powiadomień push"
+      }
+    ]
+  ],
+  "fd5cf55993d62117": [
+    [
+      "status",
+      "select",
+      { "completed": "Anulowano powiadomienie push", "declined": "Odrzucono anulowanie powiadomienia push", "failed": "Nie udało się anulować powiadomienia push", "inProgress": "Anulowanie powiadomienia push", "other": "Anulowanie powiadomienia push", "stopped": "Zatrzymano anulowanie powiadomienia push" }
+    ]
+  ],
   "cee760b7b971a842": [["status", "select", { "completed": "Wysłano wiadomość", "declined": "Odrzucono wysyłanie wiadomości", "failed": "Nie udało się wysłać wiadomości", "inProgress": "Wysyłanie wiadomości", "other": "Wysyłanie wiadomości", "stopped": "Zatrzymano wysyłanie wiadomości" }]],
   "946012c2d263ccd3": "Myślenie",
   "e9425ec49c42b470": "Myśl",
@@ -2814,6 +2861,9 @@
   "d68199399de71451": "Wyświetl listę zaplanowanych zadań",
   "40c8e225eed10ca7": "Zaktualizuj zaplanowane zadanie",
   "0e50139ae52e8574": "Usuń zaplanowane zadanie",
+  "141e91f7928b49c4": "Wyślij powiadomienie push",
+  "ce066bcbde2bf0ff": "Wyświetl listę zaplanowanych powiadomień push",
+  "7c3f6af91b6e01fe": "Anuluj powiadomienie push",
   "426e688beafeafb5": "Poproś o sekret",
   "65c6ae1b8c479bd9": "Utwórz wątki T3",
   "0bf893cf81f4d690": "Uruchom wątek T3",
