@@ -353,6 +353,12 @@
   "0d15945149507ad6": [["count", "plural", { "one": ["Versucht, eine Vorschau für ", ["count"], " HTML-Seite anzuzeigen"], "other": ["Versucht, eine Vorschau für ", ["count"], " HTML-Seiten anzuzeigen"] }]],
   "610a9e5faa8b697b": [["count", "plural", { "one": [["count"], " HTML-Seite gerendert"], "other": [["count"], " HTML-Seiten gerendert"] }]],
   "d3a26798256de86d": [["count", "plural", { "one": ["Versucht, ", ["count"], " HTML-Seite zu rendern"], "other": ["Versucht, ", ["count"], " HTML-Seiten zu rendern"] }]],
+  "a1f772749a6b49a1": [["count", "plural", { "one": [["count"], " Push-Benachrichtigung gesendet"], "other": [["count"], " Push-Benachrichtigungen gesendet"] }]],
+  "807b41aaed6a87c1": [["count", "plural", { "one": ["Versucht, ", ["count"], " Push-Benachrichtigung zu senden"], "other": ["Versucht, ", ["count"], " Push-Benachrichtigungen zu senden"] }]],
+  "dffb60aba3a692fc": [["count", "plural", { "one": ["Geplante Push-Benachrichtigungen ", ["count"], "-mal aufgelistet"], "other": ["Geplante Push-Benachrichtigungen ", ["count"], "-mal aufgelistet"] }]],
+  "29722b3499d71c65": [["count", "plural", { "one": ["Versucht, geplante Push-Benachrichtigungen ", ["count"], "-mal aufzulisten"], "other": ["Versucht, geplante Push-Benachrichtigungen ", ["count"], "-mal aufzulisten"] }]],
+  "b0494bfc8db39ee8": [["count", "plural", { "one": [["count"], " Push-Benachrichtigung abgebrochen"], "other": [["count"], " Push-Benachrichtigungen abgebrochen"] }]],
+  "dc74916793ca90f2": [["count", "plural", { "one": ["Versucht, ", ["count"], " Push-Benachrichtigung abzubrechen"], "other": ["Versucht, ", ["count"], " Push-Benachrichtigungen abzubrechen"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "one": [["count"], " Nachricht gesendet"], "other": [["count"], " Nachrichten gesendet"] }]],
   "d614e1263207ab30": [["count", "plural", { "one": ["Versucht, ", ["count"], " Nachricht zu senden"], "other": ["Versucht, ", ["count"], " Nachrichten zu senden"] }]],
   "8c1d2bab52241228": [["count", "plural", { "one": ["Threads ", ["count"], "-mal aufgelistet"], "other": ["Threads ", ["count"], "-mal aufgelistet"] }]],
@@ -2348,6 +2354,48 @@
   "2a97245638df3df5": [
     ["status", "select", { "completed": "HTML-Seite gerendert", "declined": "Rendern einer HTML-Seite abgelehnt", "failed": "HTML-Seite konnte nicht gerendert werden", "inProgress": "HTML-Seite wird gerendert", "other": "HTML-Seite wird gerendert", "stopped": "Rendern einer HTML-Seite abgebrochen" }]
   ],
+  "83e9af45c3009dff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Push-Benachrichtigung gesendet",
+        "declined": "Senden einer Push-Benachrichtigung abgelehnt",
+        "failed": "Push-Benachrichtigung konnte nicht gesendet werden",
+        "inProgress": "Push-Benachrichtigung wird gesendet",
+        "other": "Push-Benachrichtigung wird gesendet",
+        "stopped": "Senden einer Push-Benachrichtigung abgebrochen"
+      }
+    ]
+  ],
+  "758f9394d5971a04": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Geplante Push-Benachrichtigungen aufgelistet",
+        "declined": "Auflisten geplanter Push-Benachrichtigungen abgelehnt",
+        "failed": "Geplante Push-Benachrichtigungen konnten nicht aufgelistet werden",
+        "inProgress": "Geplante Push-Benachrichtigungen werden aufgelistet",
+        "other": "Geplante Push-Benachrichtigungen werden aufgelistet",
+        "stopped": "Auflisten geplanter Push-Benachrichtigungen abgebrochen"
+      }
+    ]
+  ],
+  "fd5cf55993d62117": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Push-Benachrichtigung abgebrochen",
+        "declined": "Abbrechen einer Push-Benachrichtigung abgelehnt",
+        "failed": "Push-Benachrichtigung konnte nicht abgebrochen werden",
+        "inProgress": "Push-Benachrichtigung wird abgebrochen",
+        "other": "Push-Benachrichtigung wird abgebrochen",
+        "stopped": "Abbrechen einer Push-Benachrichtigung gestoppt"
+      }
+    ]
+  ],
   "cee760b7b971a842": [["status", "select", { "completed": "Nachricht gesendet", "declined": "Senden einer Nachricht abgelehnt", "failed": "Nachricht konnte nicht gesendet werden", "inProgress": "Nachricht wird gesendet", "other": "Nachricht wird gesendet", "stopped": "Senden einer Nachricht abgebrochen" }]],
   "946012c2d263ccd3": "Denkt nach",
   "e9425ec49c42b470": "Gedanke",
@@ -2507,6 +2555,9 @@
   "d68199399de71451": "Geplante Aufgaben auflisten",
   "40c8e225eed10ca7": "Geplante Aufgabe aktualisieren",
   "0e50139ae52e8574": "Geplante Aufgabe löschen",
+  "141e91f7928b49c4": "Push-Benachrichtigung senden",
+  "ce066bcbde2bf0ff": "Geplante Push-Benachrichtigungen auflisten",
+  "7c3f6af91b6e01fe": "Push-Benachrichtigung abbrechen",
   "426e688beafeafb5": "Nach einem Geheimnis fragen",
   "65c6ae1b8c479bd9": "T3-Threads erstellen",
   "0bf893cf81f4d690": "T3-Thread starten",

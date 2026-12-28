@@ -5,6 +5,7 @@ import {
   RelayAgentAwarenessPreferences,
   type RelayDeliveryResult,
 } from "@t3tools/contracts/relay";
+import { buildAgentAwarenessDeepLink } from "@t3tools/shared/agentAwareness";
 import * as Digest from "effect/crypto/Digest";
 import type * as PlatformError from "effect/PlatformError";
 import * as Context from "effect/Context";
@@ -23,6 +24,7 @@ import * as LiveActivities from "./LiveActivities.ts";
 import * as FcmDeliveryQueueSender from "./FcmDeliveryQueueSender.ts";
 import * as FcmClient from "./FcmClient.ts";
 import { androidActivityData, androidRecipientData, fitFcmData } from "./fcmPayloads.ts";
+import { AgentNotification, agentNotificationDeliveryId } from "./agentNotification.ts";
 import { makeAggregateState, statusForPhase } from "./agentActivityAggregate.ts";
 import { isExpiredAgentActivityState, notificationForActivity } from "./agentActivityPayloads.ts";
 import {
@@ -39,6 +41,7 @@ export const FcmDeliveryJob = Schema.Struct({
   state: Schema.NullOr(RelayAgentActivityState),
   queuedAt: Schema.Number,
   replay: Schema.optional(Schema.Boolean),
+  notification: Schema.optional(AgentNotification),
 });
 export type FcmDeliveryJob = typeof FcmDeliveryJob.Type;
 const decodePreferences = Schema.decodeUnknownOption(
@@ -112,6 +115,12 @@ export function androidAlertForAggregate(input: {
   };
 }
 
+const notificationsEnabled = (target: LiveActivities.TargetRow) =>
+  Option.exists(
+    decodePreferences(target.preferences_json),
+    (preferences) => preferences.notificationsEnabled,
+  );
+
 // Most Android devices have both alerts and the ongoing card turned off. Processing such a job
 // would only re-read the device and stop, so skip it unless it must clear a card or replay.
 function showsNothing(input: {
@@ -137,6 +146,7 @@ export class FcmDeliveries extends Context.Service<
       readonly target: LiveActivities.TargetRow;
       readonly state: RelayAgentActivityState | null;
       readonly replay?: boolean;
+      readonly notification?: AgentNotification;
     }) => Effect.Effect<RelayDeliveryResult | null, FcmDeliveryError>;
     readonly process: (
       job: FcmDeliveryJob,
@@ -167,6 +177,7 @@ const make = Effect.gen(function* () {
     enqueue: Effect.fn("relay.fcm.enqueue")(function* (input) {
       if (input.target.platform !== "android" || !input.target.push_token) return null;
       if (showsNothing(input)) return null;
+      if (input.notification && !notificationsEnabled(input.target)) return null;
       if (!config.fcmServiceAccount) {
         yield* Effect.logWarning("Android notifications are not configured for this relay");
         return {
@@ -186,6 +197,7 @@ const make = Effect.gen(function* () {
           token: input.target.push_token,
           state: input.state,
           ...(input.replay ? { replay: true } : {}),
+          ...(input.notification ? { notification: input.notification } : {}),
           queuedAt: now.epochMilliseconds,
         })
         .pipe(Effect.mapError((cause) => new FcmDeliveryError({ operation: "enqueue", cause })));
@@ -212,6 +224,15 @@ const make = Effect.gen(function* () {
       if (!target) return;
       const preferences = decodePreferences(target.preferences_json);
       if (Option.isNone(preferences)) return;
+      if (job.notification) {
+        if (!preferences.value.notificationsEnabled) return;
+        const { environmentId } = job.notification;
+        const links = yield* environmentLinks.listDeliveryPreferences({
+          userId: job.userId,
+          environmentIds: [environmentId],
+        });
+        if (links.get(environmentId)?.notificationsEnabled !== true) return;
+      }
 
       // Re-read at consumption to honor current links, tokens, preferences, and thread states.
       const states = preferences.value.liveActivitiesEnabled
@@ -229,7 +250,20 @@ const make = Effect.gen(function* () {
         : target.last_live_activity_delivery_at && aggregate
           ? { activities: [] }
           : null;
-      let alert: ReturnType<typeof androidAlertForState | typeof androidAlertForAggregate> = null;
+      let alert: ReturnType<typeof androidAlertForState | typeof androidAlertForAggregate> =
+        job.notification
+          ? {
+              // No alert_group: the app keeps one alert per group, so the thread's next result
+              // would replace this message.
+              alert_id: yield* agentNotificationDeliveryId({
+                target,
+                notification: job.notification,
+              }).pipe(Effect.provideService(Digest.Digest, crypto)),
+              alert_title: job.notification.title,
+              alert_body: job.notification.body,
+              alert_path: buildAgentAwarenessDeepLink(job.notification),
+            }
+          : null;
       // Deletions update the card but must not consume another thread's pending completion alert.
       let acknowledgeAggregate = job.state !== null || job.replay === true || aggregate === null;
       if (job.state && preferences.value.notificationsEnabled) {

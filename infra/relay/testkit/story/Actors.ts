@@ -2,6 +2,7 @@ import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   RelayAccessTokenType,
   type RelayAgentActivityState,
+  RelayAgentNotification,
   RelayDpopTokenExchangeGrantType,
   RelayEnvironmentConnectScope,
   RelayEnvironmentStatusScope,
@@ -874,6 +875,37 @@ export const Host = {
             });
           }
         }
+      }),
+    ),
+
+  sendNotification: (
+    host: Runner.HostRef,
+    threadId: string,
+    notification: RelayAgentNotification,
+    options?: { readonly tamperedBody?: string },
+  ): Runner.StoryStep =>
+    step("host", `${host.id} sends notification ${notification.notificationId}`, (state) =>
+      Effect.gen(function* () {
+        const proof = yield* Crypto.signAgentNotificationProof({
+          host: state.ensureHost(host),
+          threadId,
+          notification,
+          nowSeconds: Math.floor((yield* Clock.currentTimeMillis) / 1_000),
+        });
+        yield* state.http(
+          "POST",
+          `/v1/environments/${host.id}/threads/${encodeURIComponent(threadId)}/notifications`,
+          {
+            headers: {
+              authorization: `Bearer ${state.getLinkedHost(host).environmentCredential}`,
+              "content-type": "application/json",
+            },
+            body: encodeJson({
+              notification: { ...notification, body: options?.tamperedBody ?? notification.body },
+              proof,
+            }),
+          },
+        );
       }),
     ),
 

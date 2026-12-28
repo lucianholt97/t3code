@@ -10,9 +10,11 @@ import {
   RelayAgentAwarenessPreferences as RelayAgentAwarenessPreferencesSchema,
   RelayDeliveryKind as RelayDeliveryKindSchema,
 } from "@t3tools/contracts/relay";
+import { buildAgentAwarenessDeepLink } from "@t3tools/shared/agentAwareness";
 import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Digest from "effect/crypto/Digest";
 import * as Mac from "effect/crypto/Mac";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -27,6 +29,7 @@ import {
   sanitizeAgentActivityAggregateState,
   sanitizeApnsNotificationPayload,
 } from "./agentActivityPayloads.ts";
+import { type AgentNotification, agentNotificationDeliveryId } from "./agentNotification.ts";
 import { makeAggregateState, statusForPhase } from "./agentActivityAggregate.ts";
 import * as Apns from "./ApnsClient.ts";
 import {
@@ -43,6 +46,7 @@ import * as AgentActivityRows from "./AgentActivityRows.ts";
 import * as DeliveryAttempts from "./DeliveryAttempts.ts";
 import * as LiveActivities from "./LiveActivities.ts";
 import * as RelayConfiguration from "../Config.ts";
+import * as EnvironmentLinks from "../environments/EnvironmentLinks.ts";
 import * as ApnsDeliveryQueue from "./ApnsDeliveryQueue.ts";
 import { withSpanAttributes } from "../observability.ts";
 
@@ -500,6 +504,10 @@ export class ApnsDeliveries extends Context.Service<
       readonly nowMs: number;
       readonly replay?: boolean;
     }) => Effect.Effect<RelayDeliveryResult | null, ApnsDeliveryError>;
+    readonly sendAgentNotification: (input: {
+      readonly target: LiveActivities.TargetRow;
+      readonly notification: AgentNotification;
+    }) => Effect.Effect<RelayDeliveryResult | null, ApnsDeliveryError>;
     readonly sendLiveActivity: (
       input: SendLiveActivityDeliveryInput,
     ) => Effect.Effect<RelayDeliveryResult, ApnsDeliveryError>;
@@ -526,6 +534,8 @@ const make = Effect.gen(function* () {
   const mac = yield* Mac.Mac;
   const apns = yield* Apns.ApnsClient;
   const activityRows = yield* AgentActivityRows.AgentActivityRows;
+  const environmentLinks = yield* EnvironmentLinks.EnvironmentLinks;
+  const digest = yield* Digest.Digest;
 
   const userHasContentToShow = Effect.fnUntraced(function* (userId: string) {
     const now = yield* DateTime.now;
@@ -614,7 +624,19 @@ const make = Effect.gen(function* () {
     readonly notification: ApnsNotificationPayload;
   }) {
     if (input.notification.phase === undefined || input.notification.updatedAt === undefined) {
-      return true;
+      // Fail closed as above: an environment unlinked since the enqueue must not reach this user.
+      const { environmentId } = input.notification;
+      return yield* environmentLinks
+        .listDeliveryPreferences({ userId: input.userId, environmentIds: [environmentId] })
+        .pipe(
+          Effect.map((links) => links.get(environmentId)?.notificationsEnabled === true),
+          Effect.catch((error) =>
+            Effect.logWarning("Link recheck failed; skipping queued notification", {
+              error,
+              environmentId,
+            }).pipe(Effect.as(false)),
+          ),
+        );
     }
     return yield* stateIdentityIsCurrent({
       userId: input.userId,
@@ -1069,6 +1091,27 @@ const make = Effect.gen(function* () {
     sendPushNotification,
     processSignedJob,
     processBatch,
+    sendAgentNotification: Effect.fnUntraced(function* ({ target, notification }) {
+      if (!config.apns || !target.push_token) return null;
+      if (parsePreferences(target.preferences_json)?.notificationsEnabled !== true) return null;
+      return yield* deliveryQueue.enqueuePushNotification({
+        userId: target.user_id,
+        deviceId: target.device_id,
+        token: target.push_token,
+        bundleId: target.bundle_id,
+        apsEnvironment: target.aps_environment,
+        notification: {
+          title: notification.title,
+          body: notification.body,
+          environmentId: notification.environmentId,
+          threadId: notification.threadId,
+          deepLink: buildAgentAwarenessDeepLink(notification),
+        },
+        jobId: yield* agentNotificationDeliveryId({ target, notification }).pipe(
+          Effect.provideService(Digest.Digest, digest),
+        ),
+      });
+    }),
     sendForTarget: Effect.fnUntraced(function* (input) {
       if (!config.apns) return null;
       const delivery = chooseDelivery(input);

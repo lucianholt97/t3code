@@ -41,6 +41,9 @@ export type T3McpToolSummaryAction =
   | "question-read"
   | "question-respond"
   | "secret-request"
+  | "notification-send"
+  | "notification-list"
+  | "notification-cancel"
   | "worktree-handoff"
   | "worktree-list"
   | "worktree-status"
@@ -245,6 +248,18 @@ const T3_MCP_TOOL_DEFINITIONS = {
   delete_scheduled_task: tool(
     ["Delete", "Deleting", "Requested deletion of", "a scheduled task"],
     "schedule-delete",
+  ),
+  send_push_notification: tool(
+    ["Send", "Sending", "Sent", "a push notification"],
+    "notification-send",
+  ),
+  list_push_notifications: tool(
+    ["List", "Listing", "Listed", "scheduled push notifications"],
+    "notification-list",
+  ),
+  cancel_push_notification: tool(
+    ["Cancel", "Cancelling", "Cancelled", "a push notification"],
+    "notification-cancel",
   ),
   request_secret: tool(["Ask for", "Asking for", "Asked for", "a secret"], "secret-request"),
   create_threads: tool(["Create", "Creating", "Created", "T3 threads"], "thread-create"),

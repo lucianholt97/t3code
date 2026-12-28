@@ -1975,6 +1975,57 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
+    "Send\nSending\nSent\na push notification",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Sending a push notification",
+            completed: "Sent a push notification",
+            failed: "Failed to send a push notification",
+            declined: "Declined to send a push notification",
+            stopped: "Stopped sending a push notification",
+            other: "Sending a push notification",
+          },
+        )}`,
+    },
+  ],
+  [
+    "List\nListing\nListed\nscheduled push notifications",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Listing scheduled push notifications",
+            completed: "Listed scheduled push notifications",
+            failed: "Failed to list scheduled push notifications",
+            declined: "Declined to list scheduled push notifications",
+            stopped: "Stopped listing scheduled push notifications",
+            other: "Listing scheduled push notifications",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Cancel\nCancelling\nCancelled\na push notification",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Cancelling a push notification",
+            completed: "Cancelled a push notification",
+            failed: "Failed to cancel a push notification",
+            declined: "Declined to cancel a push notification",
+            stopped: "Stopped cancelling a push notification",
+            other: "Cancelling a push notification",
+          },
+        )}`,
+    },
+  ],
+  [
     "Send\nSending\nSent\na message",
     {
       detail: ({ status }: { status: string }) =>

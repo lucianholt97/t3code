@@ -940,6 +940,7 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
     allowEndpoint: (_key: string) => true,
     allowHostRequestCreate: (_key: string) => true,
     allowAgentActivityPublish: (_key: string) => true,
+    allowAgentNotification: (_key: string) => true,
     allowMobileTelemetry: (_key: string) => true,
   };
 
@@ -1038,6 +1039,7 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
     }),
     Layer.succeed(AgentActivityPublisher.AgentActivityPublishRateLimiter, {
       allow: (key) => Effect.sync(() => rateLimits.allowAgentActivityPublish(key)),
+      allowNotification: (key) => Effect.sync(() => rateLimits.allowAgentNotification(key)),
     }),
     Layer.succeed(HookForwarder.HookRateLimiter, {
       allowHook: (key) => Effect.sync(() => rateLimits.allowHook(key)),
